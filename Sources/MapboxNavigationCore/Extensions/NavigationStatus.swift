@@ -10,13 +10,19 @@ extension NavigationStatus {
 
         let name = roadNames.first { $0.shield == nil } ?? nonLocalizedRoadName
         let shield = localizedShield(locale: locale).map(RoadShield.init)
-        return .init(text: name.text, language: name.language, shield: shield)
+        var text = name.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        while text.last == "/" {
+            text.removeLast()
+            text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return .init(text: text, language: name.language, shield: shield)
     }
 
     private var nonLocalizedRoadName: MapboxNavigationNative_Private.RoadName {
         let text = roads
             .filter { $0.shield == nil }
             .map(\.text)
+            .filter { !$0.isEmpty }
             .joined(separator: NavigationStatus.nameSeparator)
         return .init(text: text, language: "", imageBaseUrl: nil, shield: nil)
     }
